@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Validación de Pagos</title>
+    <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+
+<body>
+
+    <div class="container">
+        <div class="header-actions">
+            <button type="button" id="btnBack" class="btn-header">
+                <span>⬅</span> Retroceder
+            </button>
+            <button type="button" id="btnClose" class="btn-header btn-danger-outline">
+                <span>✕</span> Cerrar
+            </button>
+        </div>
+
+        <h1>Reportar Pago Móvil</h1>
+
+        <form id="paymentForm">
+            <div class="form-group">
+                <label>Cédula o RIF del Comercio</label>
+                <div style="display: flex; gap: 10px;">
+                    <select id="tipo_documento" name="tipo_documento" style="width: 80px; flex-shrink: 0;" required>
+                        <option value="V">V</option>
+                        <option value="E">E</option>
+                        <option value="J">J</option>
+                        <option value="C">C</option>
+                        <option value="G">G</option>
+                        <option value="P">P</option>
+                        <option value="F">F</option>
+                    </select>
+                    <input type="text" id="numero_documento" name="numero_documento" placeholder="Ej: 12345678"
+                        pattern="[0-9]+" title="Solo números" style="flex-grow: 1;" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Teléfono del Pagador</label>
+                <div style="display: flex; gap: 10px;">
+                    <select id="codigo_operadora" name="codigo_operadora" style="width: 120px; flex-shrink: 0;"
+                        required>
+                        <option value="0414">0414</option>
+                        <option value="0424">0424</option>
+                        <option value="0412">0412</option>
+                        <option value="0416">0416</option>
+                        <option value="0426">0426</option>
+                    </select>
+                    <input type="text" id="telefono_pagador" name="telefono_pagador" placeholder="Ej: 1234567"
+                        pattern="[0-9]{7}" title="7 dígitos numéricos" style="flex-grow: 1;" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="banco_emisor">Banco Emisor</label>
+                <select id="banco_emisor" name="banco_emisor" required>
+                    <option value="" disabled selected>Seleccione un banco</option>
+                    <option value="0102">0102 - Banco de Venezuela</option>
+                    <option value="0105">0105 - Banco Mercantil</option>
+                    <option value="0134">0134 - Banesco</option>
+                    <option value="0108">0108 - BBVA Provincial</option>
+                    <option value="0114">0114 - Bancaribe</option>
+                    <option value="0115">0115 - Banco Exterior</option>
+                    <option value="0116">0116 - Banco Occidental de Descuento (BOD)</option>
+                    <option value="0175">0175 - Banco Bicentenario</option>
+                    <option value="0163">0163 - Banco del Tesoro</option>
+                    <option value="0191">0191 - Banco Nacional de Crédito (BNC)</option>
+                    <option value="0151">0151 - Banco Fondo Común (BFC)</option>
+                    <option value="0174">0174 - Banplus</option>
+                    <option value="0128">0128 - Banco Caroní</option>
+                    <option value="0138">0138 - Banco Plaza</option>
+                    <option value="0137">0137 - Sofitasa</option>
+                    <option value="0104">0104 - Venezolano de Crédito</option>
+                    <option value="0171">0171 - Banco Activo</option>
+                    <option value="0166">0166 - Banco Agrícola de Venezuela</option>
+                    <option value="0169">0169 - Mi Banco</option>
+                    <option value="0172">0172 - Bancamiga</option>
+                    <option value="0157">0157 - Banco Internacional de Desarrollo</option>
+                    <option value="0168">0168 - Bancrecer</option>
+                    <option value="0156">0156 - 100% Banco</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="fecha_pago">Fecha del Pago</label>
+                <input type="date" id="fecha_pago" name="fecha_pago" required>
+            </div>
+
+            <div class="form-group">
+                <label>Comprobante de Pago (Captura)</label>
+                <div class="file-upload">
+                    <input type="file" id="comprobante" name="file" accept="image/*" required>
+                    <div class="file-upload-icon">📁</div>
+                    <div class="file-upload-text" id="fileText">Arrastra tu comprobante aquí o haz clic para seleccionar
+                    </div>
+                </div>
+                <small style="display:block; margin-top:10px; color:#666;">El sistema detectará automáticamente Banco,
+                    Monto y Referencia.</small>
+            </div>
+
+            <button type="submit" class="btn-submit">
+                <div id="btnSpinner" class="spinner hidden"></div>
+                <span id="btnText">Analizar Comprobante</span>
+            </button>
+        </form>
+
+        <!-- Contenedor para resultados de OCR -->
+        <div id="ocrResultContainer" class="hidden"
+            style="margin-top: 20px; padding: 15px; border: 1px solid #e5e7eb; border-radius: 8px; background: #f9fafb;">
+            <h3>Resultados del Análisis</h3>
+            <div id="ocrDataDisplay"></div>
+
+            <button id="btnVerifyBank" class="btn-submit" style="background-color: #059669; margin-top: 15px;">
+                <div id="btnVerifySpinner" class="spinner hidden"></div>
+                <span id="btnVerifyText">Verificar en Banco</span>
+            </button>
+        </div>
+
+        <!-- Contenedor para resultados de Banco -->
+        <div id="bankResultContainer" class="hidden" style="margin-top: 20px;">
+            <!-- Se llenará dinámicamente -->
+        </div>
+
+        <div id="statusMessage"></div>
+    </div>
+
+    <script src="/static/js/app.js"></script>
+</body>
+
+</html>
